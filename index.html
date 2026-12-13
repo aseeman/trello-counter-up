@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="https://p.trellocdn.com/power-up.min.js"></script>
+  </head>
+  <body>
+    <script>
+      const ICON = 'https://cdn-icons-png.flaticon.com/512/1828/1828817.png'; // simple plus icon
+
+      const updateCount = async (t, delta) => {
+        const current = (await t.get('card', 'shared', 'count', 0)) || 0;
+        const next = delta === null ? 0 : Math.max(0, current + delta);
+        return t.set('card', 'shared', 'count', next);
+      };
+
+      window.TrelloPowerUp.initialize({
+        'card-badges': async (t) => {
+          const count = await t.get('card', 'shared', 'count', 0);
+          if (!count) return [];
+          return [{
+            text: `${count}`,
+            color: 'blue',
+          }];
+        },
+
+        'card-detail-badges': async (t) => {
+          const count = (await t.get('card', 'shared', 'count', 0)) || 0;
+          return [{
+            title: 'Count',
+            text: `${count}`,
+            color: count > 0 ? 'blue' : null,
+            callback: (t) => updateCount(t, 1), // clicking the badge inside the card also increments
+          }];
+        },
+
+        'card-buttons': (t) => [
+          {
+            icon: ICON,
+            text: '+1',
+            callback: (t) => updateCount(t, 1),
+          },
+          {
+            icon: ICON,
+            text: 'Counter Options',
+            callback: (t) =>
+              t.popup({
+                title: 'Adjust Counter',
+                items: [
+                  { text: '+1', callback: (t) => updateCount(t, 1).then(() => t.closePopup()) },
+                  { text: '-1', callback: (t) => updateCount(t, -1).then(() => t.closePopup()) },
+                  { text: 'Reset to 0', callback: (t) => updateCount(t, null).then(() => t.closePopup()) },
+                ],
+              }),
+          },
+        ],
+      });
+    </script>
+  </body>
+</html>
