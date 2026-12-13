@@ -49,6 +49,15 @@
                 items: [
                   { text: '+1', callback: (t) => updateCount(t, 1).then(() => t.closePopup()) },
                   { text: '-1', callback: (t) => updateCount(t, -1).then(() => t.closePopup()) },
+                  {
+                    text: 'Set Custom Count...',
+                    callback: (t) =>
+                      t.popup({
+                        title: 'Set Custom Count',
+                        url: './set-count.html',
+                        height: 140,
+                      }),
+                  },
                   { text: 'Reset to 0', callback: (t) => updateCount(t, null).then(() => t.closePopup()) },
                 ],
               }),

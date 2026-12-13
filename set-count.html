@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://p.trellocdn.com/power-up.min.css" />
+    <script src="https://p.trellocdn.com/power-up.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        padding: 4px 0;
+      }
+      #content {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #count-input {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      #save-btn {
+        width: 100%;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="content">
+      <label for="count-input">Count</label>
+      <input
+        id="count-input"
+        type="number"
+        min="0"
+        step="1"
+        inputmode="numeric"
+        required
+      />
+      <button id="save-btn" type="submit" class="mod-primary">Save</button>
+    </form>
+    <script>
+      const t = window.TrelloPowerUp.iframe();
+      const form = document.getElementById('content');
+      const input = document.getElementById('count-input');
+      const saveBtn = document.getElementById('save-btn');
+      let initialized = false;
+
+      t.render(async () => {
+        if (!initialized) {
+          const current = (await t.get('card', 'shared', 'count', 0)) || 0;
+          input.value = current;
+          input.focus();
+          input.select();
+          initialized = true;
+        }
+        return t.sizeTo('#content');
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const parsed = parseInt(input.value, 10);
+        if (Number.isNaN(parsed)) {
+          input.focus();
+          return;
+        }
+        saveBtn.disabled = true;
+        const next = Math.max(0, parsed);
+        try {
+          await t.set('card', 'shared', 'count', next);
+          t.closePopup();
+        } catch (err) {
+          saveBtn.disabled = false;
+          throw err;
+        }
+      });
+    </script>
+  </body>
+</html>
